@@ -1,0 +1,20 @@
+# >>> credential safeguards (one shared block: scripts/check-gitignore.py keeps every repository's copy identical)
+# A name that holds credentials is never committed by accident. To track one on purpose (a fixture with fake values), add a "!" line
+# after this block that names it, with the reason, and review the file by hand. A rule here does not remove a file that is already
+# tracked, and `git add -f` overrides it; the check script fails when a tracked file matches.
+.env
+.env.*
+!.env.example
+secrets.json
+*.secrets.json
+*-secrets.json
+credentials.json
+*.credentials.json
+*-credentials.json
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+/secrets/
+# <<< credential safeguards
