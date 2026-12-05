@@ -1,0 +1,247 @@
+{
+ "_about": "Cases for reading a policy file. text is the file; refused says the whole file is unusable (it then counts as everything off); entries are the usable names; problems are the kind and name reported, in order. Go owns this file; a port in another language must run it unchanged.",
+ "cases": [
+  {
+   "name": "a plain map",
+   "text": "{\"schema\":1,\"features\":{\"*\":false,\"mcp.ledger\":true,\"secrets.*\":true}}",
+   "refused": false,
+   "entries": {
+    "*": false,
+    "mcp.ledger": true,
+    "secrets.*": true
+   },
+   "problems": []
+  },
+  {
+   "name": "an empty features object",
+   "text": "{\"schema\":1,\"features\":{}}",
+   "refused": false,
+   "entries": {},
+   "problems": []
+  },
+  {
+   "name": "the schema may come after the features",
+   "text": "{\"features\":{\"mcp.git\":false},\"schema\":1}",
+   "refused": false,
+   "entries": {
+    "mcp.git": false
+   },
+   "problems": []
+  },
+  {
+   "name": "a newer schema is refused",
+   "text": "{\"schema\":2,\"features\":{\"mcp.ledger\":true}}",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "newer-schema"
+    }
+   ]
+  },
+  {
+   "name": "no schema is refused",
+   "text": "{\"features\":{\"mcp.ledger\":true}}",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-schema"
+    }
+   ]
+  },
+  {
+   "name": "schema 0 is refused",
+   "text": "{\"schema\":0,\"features\":{}}",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-schema"
+    }
+   ]
+  },
+  {
+   "name": "a schema that is a string is refused",
+   "text": "{\"schema\":\"1\",\"features\":{}}",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-schema"
+    }
+   ]
+  },
+  {
+   "name": "a schema that is not whole is refused",
+   "text": "{\"schema\":1.5,\"features\":{}}",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-schema"
+    }
+   ]
+  },
+  {
+   "name": "text that is not JSON is refused",
+   "text": "nope",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-file"
+    }
+   ]
+  },
+  {
+   "name": "an empty file is refused",
+   "text": "",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-file"
+    }
+   ]
+  },
+  {
+   "name": "an array is refused",
+   "text": "[]",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-file"
+    }
+   ]
+  },
+  {
+   "name": "a truncated file is refused",
+   "text": "{\"schema\":1,\"features\":{\"a\":tr",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-file"
+    }
+   ]
+  },
+  {
+   "name": "a missing closing brace is refused",
+   "text": "{\"schema\":1,\"features\":{}",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-file"
+    }
+   ]
+  },
+  {
+   "name": "anything after the object is refused",
+   "text": "{\"schema\":1,\"features\":{}} {}",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-file"
+    }
+   ]
+  },
+  {
+   "name": "features that is not an object is refused",
+   "text": "{\"schema\":1,\"features\":[\"mcp.git\"]}",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-file"
+    }
+   ]
+  },
+  {
+   "name": "features with a broken body is refused",
+   "text": "{\"schema\":1,\"features\":{\"a\":true,}}",
+   "refused": true,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-file"
+    }
+   ]
+  },
+  {
+   "name": "a value that is not true or false is skipped and reported",
+   "text": "{\"schema\":1,\"features\":{\"a\":\"yes\",\"mcp.git\":true,\"b\":1}}",
+   "refused": false,
+   "entries": {
+    "mcp.git": true
+   },
+   "problems": [
+    {
+     "kind": "bad-value",
+     "name": "a"
+    },
+    {
+     "kind": "bad-value",
+     "name": "b"
+    }
+   ]
+  },
+  {
+   "name": "a name written twice is off, whichever values",
+   "text": "{\"schema\":1,\"features\":{\"mcp.git\":true,\"mcp.git\":false,\"mcp.ledger\":true,\"mcp.ledger\":true}}",
+   "refused": false,
+   "entries": {
+    "mcp.git": false,
+    "mcp.ledger": false
+   },
+   "problems": [
+    {
+     "kind": "duplicate",
+     "name": "mcp.git"
+    },
+    {
+     "kind": "duplicate",
+     "name": "mcp.ledger"
+    }
+   ]
+  },
+  {
+   "name": "an unknown key is ignored and reported",
+   "text": "{\"schema\":1,\"feature\":{\"mcp.git\":true},\"features\":{\"mcp.ledger\":true}}",
+   "refused": false,
+   "entries": {
+    "mcp.ledger": true
+   },
+   "problems": [
+    {
+     "kind": "unknown-key",
+     "name": "feature"
+    }
+   ]
+  },
+  {
+   "name": "a file with no features names nothing and says so",
+   "text": "{\"schema\":1}",
+   "refused": false,
+   "entries": {},
+   "problems": [
+    {
+     "kind": "bad-file",
+     "name": "features"
+    }
+   ]
+  },
+  {
+   "name": "whitespace and key order do not matter",
+   "text": "\n{\n  \"features\": { \"mcp.git\": false },\n  \"schema\": 1\n}\n",
+   "refused": false,
+   "entries": {
+    "mcp.git": false
+   },
+   "problems": []
+  }
+ ]
+}

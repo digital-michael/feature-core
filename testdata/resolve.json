@@ -1,0 +1,1425 @@
+{
+ "_about": "Cases for the resolver. Each declares features, gives inputs, and lists the expected state of every feature (on, rule, source, name, tie) and the problems reported (kind, source, name), in order. Go owns this file; a port in another language must run it unchanged. on is true or false.",
+ "cases": [
+  {
+   "name": "nothing given: everything is off",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {},
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "default"
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "default"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "default"
+    },
+    "secrets.edit": {
+     "on": false,
+     "rule": "default"
+    },
+    "secrets.import": {
+     "on": false,
+     "rule": "default"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "default"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "default on turns on stable and preview, not opt-in or in-development",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "default": {
+     "on": true,
+     "source": "env"
+    }
+   },
+   "expect": {
+    "mcp.git": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "mcp.ledger": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "limited",
+     "source": "env"
+    },
+    "secrets.edit": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "secrets.import": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "limited",
+     "source": "env"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "star true in a policy is a pattern, so it stops at maturity",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "*": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "mcp.ledger": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "limited",
+     "source": "policy",
+     "name": "*"
+    },
+    "secrets.edit": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "secrets.import": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "limited",
+     "source": "policy",
+     "name": "*"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "an exact name beats star",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "*": false,
+       "mcp.ledger": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "mcp.ledger": {
+     "on": true,
+     "rule": "exact",
+     "source": "policy",
+     "name": "mcp.ledger"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "secrets.edit": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "secrets.import": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "only an exact name turns on opt-in and in-development features",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "*": true,
+       "mcp.orchestration": true,
+       "terminal.tier.sandboxed": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "mcp.ledger": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "mcp.orchestration": {
+     "on": true,
+     "rule": "exact",
+     "source": "policy",
+     "name": "mcp.orchestration"
+    },
+    "secrets.edit": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "secrets.import": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "terminal.tier.sandboxed": {
+     "on": true,
+     "rule": "exact",
+     "source": "policy",
+     "name": "terminal.tier.sandboxed"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "a prefix set to off lowers what the default turned on",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "default": {
+     "on": true,
+     "source": "env"
+    },
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "secrets.*": false
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "mcp.ledger": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "limited",
+     "source": "env"
+    },
+    "secrets.edit": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "secrets.*"
+    },
+    "secrets.import": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "secrets.*"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "limited",
+     "source": "env"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "more literal parts win, and an exact name beats a prefix",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "*": false,
+       "secrets.*": true,
+       "secrets.import": false
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "secrets.edit": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "secrets.*"
+    },
+    "secrets.import": {
+     "on": false,
+     "rule": "exact",
+     "source": "policy",
+     "name": "secrets.import"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "a star in the middle is exactly one part",
+   "declare": [
+    {
+     "id": "reports.daily.read",
+     "maturity": "stable"
+    },
+    {
+     "id": "reports.daily.write",
+     "maturity": "stable"
+    },
+    {
+     "id": "reports.weekly.read",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "*": false,
+       "reports.*.read": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "reports.daily.read": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "reports.*.read"
+    },
+    "reports.daily.write": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    },
+    "reports.weekly.read": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "reports.*.read"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "equally specific entries that disagree are off, and say so",
+   "declare": [
+    {
+     "id": "reports.daily.read",
+     "maturity": "stable"
+    },
+    {
+     "id": "reports.daily.write",
+     "maturity": "stable"
+    },
+    {
+     "id": "reports.weekly.read",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "reports.*.read": true,
+       "reports.daily.*": false
+      }
+     }
+    ]
+   },
+   "expect": {
+    "reports.daily.read": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "reports.daily.*",
+     "tie": true
+    },
+    "reports.daily.write": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "reports.daily.*"
+    },
+    "reports.weekly.read": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "reports.*.read"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "two choices that disagree on an exact name are off",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "mcp.git": false
+      }
+     },
+     {
+      "source": "deployment",
+      "entries": {
+       "mcp.git": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "exact",
+     "source": "policy",
+     "name": "mcp.git",
+     "tie": true
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "default"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "default"
+    },
+    "secrets.edit": {
+     "on": false,
+     "rule": "default"
+    },
+    "secrets.import": {
+     "on": false,
+     "rule": "default"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "default"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "two choices that agree are on",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "mcp.git": true
+      }
+     },
+     {
+      "source": "deployment",
+      "entries": {
+       "mcp.git": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": true,
+     "rule": "exact",
+     "source": "policy",
+     "name": "mcp.git"
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "default"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "default"
+    },
+    "secrets.edit": {
+     "on": false,
+     "rule": "default"
+    },
+    "secrets.import": {
+     "on": false,
+     "rule": "default"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "default"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "an exact off turns a stable feature off under a default of on",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "default": {
+     "on": true,
+     "source": "env"
+    },
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "mcp.git": false
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "exact",
+     "source": "policy",
+     "name": "mcp.git"
+    },
+    "mcp.ledger": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "limited",
+     "source": "env"
+    },
+    "secrets.edit": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "secrets.import": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "limited",
+     "source": "env"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "a deny ceiling beats an exact on",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "ceilings": [
+     {
+      "source": "deployment",
+      "kind": "deny",
+      "names": [
+       "mcp.git"
+      ]
+     }
+    ],
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "mcp.git": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "ceiling",
+     "source": "deployment"
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "default"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "default"
+    },
+    "secrets.edit": {
+     "on": false,
+     "rule": "default"
+    },
+    "secrets.import": {
+     "on": false,
+     "rule": "default"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "default"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "an allow ceiling turns off whatever it does not cover",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.orchestration",
+     "maturity": "opt-in"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "preview"
+    },
+    {
+     "id": "secrets.import",
+     "maturity": "stable"
+    },
+    {
+     "id": "terminal.tier.sandboxed",
+     "maturity": "in-development"
+    }
+   ],
+   "inputs": {
+    "default": {
+     "on": true,
+     "source": "env"
+    },
+    "ceilings": [
+     {
+      "source": "entitlement",
+      "kind": "allow",
+      "names": [
+       "mcp.ledger",
+       "secrets.*"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "ceiling",
+     "source": "entitlement"
+    },
+    "mcp.ledger": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "mcp.orchestration": {
+     "on": false,
+     "rule": "ceiling",
+     "source": "entitlement"
+    },
+    "secrets.edit": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "secrets.import": {
+     "on": true,
+     "rule": "default",
+     "source": "env"
+    },
+    "terminal.tier.sandboxed": {
+     "on": false,
+     "rule": "ceiling",
+     "source": "entitlement"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "the first ceiling that lowers is the one named",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "ceilings": [
+     {
+      "source": "level",
+      "kind": "deny",
+      "names": [
+       "mcp.git"
+      ]
+     },
+     {
+      "source": "deployment",
+      "kind": "deny",
+      "names": [
+       "mcp.*"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "ceiling",
+     "source": "level"
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "ceiling",
+     "source": "deployment"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "a ceiling of an unknown kind allows nothing",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "default": {
+     "on": true,
+     "source": "env"
+    },
+    "ceilings": [
+     {
+      "source": "odd",
+      "kind": "maybe",
+      "names": [
+       "mcp.*"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "ceiling",
+     "source": "odd"
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "ceiling",
+     "source": "odd"
+    }
+   },
+   "problems": [
+    {
+     "kind": "bad-file",
+     "source": "odd"
+    }
+   ]
+  },
+  {
+   "name": "a trailing star is everything beneath, not the name itself",
+   "declare": [
+    {
+     "id": "secrets",
+     "maturity": "stable"
+    },
+    {
+     "id": "secrets.edit",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "secrets.*": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "secrets": {
+     "on": false,
+     "rule": "default"
+    },
+    "secrets.edit": {
+     "on": true,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "secrets.*"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "a name that matches nothing is reported, a typo never turns anything on",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "mcp.gti": true,
+       "nothing.*": true,
+       "mcp.ledger": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "default"
+    },
+    "mcp.ledger": {
+     "on": true,
+     "rule": "exact",
+     "source": "policy",
+     "name": "mcp.ledger"
+    }
+   },
+   "problems": [
+    {
+     "kind": "unknown-name",
+     "source": "policy",
+     "name": "mcp.gti"
+    },
+    {
+     "kind": "unknown-name",
+     "source": "policy",
+     "name": "nothing.*"
+    }
+   ]
+  },
+  {
+   "name": "an unknown name in a ceiling is reported too",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "ceilings": [
+     {
+      "source": "entitlement",
+      "kind": "deny",
+      "names": [
+       "mcp.gti"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "default"
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "default"
+    }
+   },
+   "problems": [
+    {
+     "kind": "unknown-name",
+     "source": "entitlement",
+     "name": "mcp.gti"
+    }
+   ]
+  },
+  {
+   "name": "malformed names are reported and skipped",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "Mcp.Ledger": true,
+       "mcp..git": true,
+       "mcp.le*": true,
+       "mcp.git": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": true,
+     "rule": "exact",
+     "source": "policy",
+     "name": "mcp.git"
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "default"
+    }
+   },
+   "problems": [
+    {
+     "kind": "malformed-name",
+     "source": "policy",
+     "name": "Mcp.Ledger"
+    },
+    {
+     "kind": "malformed-name",
+     "source": "policy",
+     "name": "mcp..git"
+    },
+    {
+     "kind": "malformed-name",
+     "source": "policy",
+     "name": "mcp.le*"
+    }
+   ]
+  },
+  {
+   "name": "a name qualified for this namespace applies; another provider's is left alone",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "acme:mcp.ledger": true,
+       "other:mcp.git": true,
+       "other:nothing": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "default"
+    },
+    "mcp.ledger": {
+     "on": true,
+     "rule": "exact",
+     "source": "policy",
+     "name": "acme:mcp.ledger"
+    }
+   },
+   "problems": [],
+   "namespace": "acme"
+  },
+  {
+   "name": "a badly formed namespace is reported",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "Bad NS:mcp.git": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": false,
+     "rule": "default"
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "default"
+    }
+   },
+   "problems": [
+    {
+     "kind": "malformed-name",
+     "source": "policy",
+     "name": "Bad NS:mcp.git"
+    }
+   ],
+   "namespace": "acme"
+  },
+  {
+   "name": "a refused policy is star off, and an exact name elsewhere still stands",
+   "declare": [
+    {
+     "id": "mcp.ledger",
+     "maturity": "stable"
+    },
+    {
+     "id": "mcp.git",
+     "maturity": "stable"
+    }
+   ],
+   "inputs": {
+    "default": {
+     "on": true,
+     "source": "env"
+    },
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "*": false
+      }
+     },
+     {
+      "source": "deployment",
+      "entries": {
+       "mcp.git": true
+      }
+     }
+    ]
+   },
+   "expect": {
+    "mcp.git": {
+     "on": true,
+     "rule": "exact",
+     "source": "deployment",
+     "name": "mcp.git"
+    },
+    "mcp.ledger": {
+     "on": false,
+     "rule": "pattern",
+     "source": "policy",
+     "name": "*"
+    }
+   },
+   "problems": []
+  },
+  {
+   "name": "no features declared gives no states, and a name is then unknown",
+   "declare": [],
+   "inputs": {
+    "choices": [
+     {
+      "source": "policy",
+      "entries": {
+       "mcp.git": true
+      }
+     }
+    ]
+   },
+   "expect": {},
+   "problems": [
+    {
+     "kind": "unknown-name",
+     "source": "policy",
+     "name": "mcp.git"
+    }
+   ]
+  }
+ ]
+}
