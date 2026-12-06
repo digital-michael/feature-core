@@ -190,6 +190,20 @@
    ]
   },
   {
+   "name": "null is not true or false",
+   "text": "{\"schema\":1,\"features\":{\"a\":null,\"mcp.git\":true}}",
+   "refused": false,
+   "entries": {
+    "mcp.git": true
+   },
+   "problems": [
+    {
+     "kind": "bad-value",
+     "name": "a"
+    }
+   ]
+  },
+  {
    "name": "a name written twice is off, whichever values",
    "text": "{\"schema\":1,\"features\":{\"mcp.git\":true,\"mcp.git\":false,\"mcp.ledger\":true,\"mcp.ledger\":true}}",
    "refused": false,

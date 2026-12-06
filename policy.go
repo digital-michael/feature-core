@@ -136,12 +136,14 @@ func readFeatures(dec *json.Decoder, p *Policy) ([]Problem, bool) {
 			continue
 		}
 		seen[name] = true
-		var on bool
-		if err := json.Unmarshal(raw, &on); err != nil {
+		switch string(raw) { // exactly true or false: null and anything else is not a choice
+		case "true":
+			p.Entries[name] = true
+		case "false":
+			p.Entries[name] = false
+		default:
 			problems = append(problems, Problem{Kind: ProblemBadValue, Source: p.Source, Name: name, Detail: "the value must be true or false; skipped"})
-			continue
 		}
-		p.Entries[name] = on
 	}
 	if _, err := dec.Token(); err != nil { // the closing brace
 		return problems, false
