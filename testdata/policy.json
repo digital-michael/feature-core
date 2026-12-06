@@ -1,5 +1,5 @@
 {
- "_about": "Cases for reading a policy file. text is the file; refused says the whole file is unusable (it then counts as everything off); entries are the usable names; problems are the kind and name reported, in order. Go owns this file; a port in another language must run it unchanged.",
+ "_about": "Cases for reading a policy file. text is the file; refused says the whole file is unusable (it then counts as everything off); entries are the usable names; problems are the kind, name, code and arg reported, in order (the code names the reason so a consumer can word it in its own language). Go owns this file; a port in another language must run it unchanged.",
  "cases": [
   {
    "name": "a plain map",
@@ -35,7 +35,9 @@
    "entries": {},
    "problems": [
     {
-     "kind": "newer-schema"
+     "kind": "newer-schema",
+     "code": "schema-newer",
+     "arg": "2"
     }
    ]
   },
@@ -46,7 +48,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-schema"
+     "kind": "bad-schema",
+     "code": "schema-missing"
     }
    ]
   },
@@ -57,7 +60,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-schema"
+     "kind": "bad-schema",
+     "code": "schema-bad"
     }
    ]
   },
@@ -68,7 +72,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-schema"
+     "kind": "bad-schema",
+     "code": "schema-bad"
     }
    ]
   },
@@ -79,7 +84,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-schema"
+     "kind": "bad-schema",
+     "code": "schema-bad"
     }
    ]
   },
@@ -90,7 +96,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-file"
+     "kind": "bad-file",
+     "code": "not-object"
     }
    ]
   },
@@ -101,7 +108,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-file"
+     "kind": "bad-file",
+     "code": "not-object"
     }
    ]
   },
@@ -112,7 +120,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-file"
+     "kind": "bad-file",
+     "code": "not-object"
     }
    ]
   },
@@ -123,7 +132,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-file"
+     "kind": "bad-file",
+     "code": "features-not-map"
     }
    ]
   },
@@ -134,7 +144,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-file"
+     "kind": "bad-file",
+     "code": "not-json"
     }
    ]
   },
@@ -145,7 +156,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-file"
+     "kind": "bad-file",
+     "code": "trailing"
     }
    ]
   },
@@ -156,7 +168,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-file"
+     "kind": "bad-file",
+     "code": "features-not-map"
     }
    ]
   },
@@ -167,7 +180,8 @@
    "entries": {},
    "problems": [
     {
-     "kind": "bad-file"
+     "kind": "bad-file",
+     "code": "features-not-map"
     }
    ]
   },
@@ -181,11 +195,13 @@
    "problems": [
     {
      "kind": "bad-value",
-     "name": "a"
+     "name": "a",
+     "code": "not-bool"
     },
     {
      "kind": "bad-value",
-     "name": "b"
+     "name": "b",
+     "code": "not-bool"
     }
    ]
   },
@@ -199,7 +215,8 @@
    "problems": [
     {
      "kind": "bad-value",
-     "name": "a"
+     "name": "a",
+     "code": "not-bool"
     }
    ]
   },
@@ -214,11 +231,13 @@
    "problems": [
     {
      "kind": "duplicate",
-     "name": "mcp.git"
+     "name": "mcp.git",
+     "code": "written-twice"
     },
     {
      "kind": "duplicate",
-     "name": "mcp.ledger"
+     "name": "mcp.ledger",
+     "code": "written-twice"
     }
    ]
   },
@@ -232,7 +251,8 @@
    "problems": [
     {
      "kind": "unknown-key",
-     "name": "feature"
+     "name": "feature",
+     "code": "ignored-key"
     }
    ]
   },
@@ -244,7 +264,8 @@
    "problems": [
     {
      "kind": "bad-file",
-     "name": "features"
+     "name": "features",
+     "code": "features-missing"
     }
    ]
   },

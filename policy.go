@@ -40,7 +40,7 @@ func ReadPolicy(path string) (Policy, []Problem) {
 	}
 	if err != nil {
 		return Policy{Source: path, Entries: map[string]bool{}, Refused: true, Present: true},
-			[]Problem{{Kind: ProblemUnreadable, Source: path, Detail: err.Error()}}
+			[]Problem{{Kind: ProblemUnreadable, Source: path, Code: CodeUnreadable, Arg: err.Error(), Detail: err.Error()}}
 	}
 	return ParsePolicy(path, data)
 }
@@ -48,15 +48,15 @@ func ReadPolicy(path string) (Policy, []Problem) {
 // ParsePolicy reads policy data. source names it in the explanation.
 func ParsePolicy(source string, data []byte) (Policy, []Problem) {
 	p := Policy{Source: source, Entries: map[string]bool{}, Present: true}
-	refuse := func(kind, detail string) (Policy, []Problem) {
+	refuse := func(kind, code, detail, arg string) (Policy, []Problem) {
 		p.Refused = true
 		p.Entries = map[string]bool{}
-		return p, []Problem{{Kind: kind, Source: source, Detail: detail}}
+		return p, []Problem{{Kind: kind, Source: source, Code: code, Arg: arg, Detail: detail}}
 	}
 
 	dec := json.NewDecoder(bytes.NewReader(data))
 	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
-		return refuse(ProblemBadFile, "the file is not a JSON object")
+		return refuse(ProblemBadFile, CodeNotObject, "the file is not a JSON object", "")
 	}
 
 	var problems []Problem
@@ -65,20 +65,20 @@ func ParsePolicy(source string, data []byte) (Policy, []Problem) {
 		keyTok, err := dec.Token()
 		key, isString := keyTok.(string)
 		if err != nil || !isString {
-			return refuse(ProblemBadFile, "the file is not valid JSON")
+			return refuse(ProblemBadFile, CodeNotJSON, "the file is not valid JSON", "")
 		}
 		switch key {
 		case "schema":
 			var raw json.RawMessage
 			if err := dec.Decode(&raw); err != nil {
-				return refuse(ProblemBadFile, "the file is not valid JSON")
+				return refuse(ProblemBadFile, CodeNotJSON, "the file is not valid JSON", "")
 			}
 			v, err := strconv.Atoi(string(raw)) // a quoted number or a fraction does not parse
 			if err != nil || v < 1 {
-				return refuse(ProblemBadSchema, "schema must be a whole number of 1 or more")
+				return refuse(ProblemBadSchema, CodeSchemaBad, "schema must be a whole number of 1 or more", "")
 			}
 			if v > SchemaVersion {
-				return refuse(ProblemNewerSchema, fmt.Sprintf("the file is schema %d; this reader knows up to %d", v, SchemaVersion))
+				return refuse(ProblemNewerSchema, CodeSchemaNewer, fmt.Sprintf("the file is schema %d; this reader knows up to %d", v, SchemaVersion), strconv.Itoa(v))
 			}
 			schemaSeen = true
 		case "features":
@@ -86,27 +86,27 @@ func ParsePolicy(source string, data []byte) (Policy, []Problem) {
 			ps, ok := readFeatures(dec, &p)
 			problems = append(problems, ps...)
 			if !ok {
-				return refuse(ProblemBadFile, "features must be an object of names to true or false")
+				return refuse(ProblemBadFile, CodeFeaturesNotMap, "features must be an object of names to true or false", "")
 			}
 		default:
 			var skip json.RawMessage
 			if err := dec.Decode(&skip); err != nil {
-				return refuse(ProblemBadFile, "the file is not valid JSON")
+				return refuse(ProblemBadFile, CodeNotJSON, "the file is not valid JSON", "")
 			}
-			problems = append(problems, Problem{Kind: ProblemUnknownKey, Source: source, Name: key, Detail: "ignored"})
+			problems = append(problems, Problem{Kind: ProblemUnknownKey, Source: source, Name: key, Code: CodeIgnoredKey, Detail: "ignored"})
 		}
 	}
 	if _, err := dec.Token(); err != nil { // the closing brace
-		return refuse(ProblemBadFile, "the file is not valid JSON")
+		return refuse(ProblemBadFile, CodeNotJSON, "the file is not valid JSON", "")
 	}
 	if _, err := dec.Token(); err != io.EOF {
-		return refuse(ProblemBadFile, "there is more after the JSON object")
+		return refuse(ProblemBadFile, CodeTrailing, "there is more after the JSON object", "")
 	}
 	if !schemaSeen {
-		return refuse(ProblemBadSchema, "the schema number is required")
+		return refuse(ProblemBadSchema, CodeSchemaMissing, "the schema number is required", "")
 	}
 	if !haveFeatures {
-		problems = append(problems, Problem{Kind: ProblemBadFile, Source: source, Name: "features", Detail: "no features object; the file names nothing"})
+		problems = append(problems, Problem{Kind: ProblemBadFile, Source: source, Name: "features", Code: CodeFeaturesMissing, Detail: "no features object; the file names nothing"})
 	}
 	sortProblems(problems)
 	return p, problems
@@ -132,7 +132,7 @@ func readFeatures(dec *json.Decoder, p *Policy) ([]Problem, bool) {
 		if seen[name] {
 			// Written twice: whichever is meant, the safe answer is off.
 			p.Entries[name] = false
-			problems = append(problems, Problem{Kind: ProblemDuplicate, Source: p.Source, Name: name, Detail: "written more than once; treated as off"})
+			problems = append(problems, Problem{Kind: ProblemDuplicate, Source: p.Source, Name: name, Code: CodeWrittenTwice, Detail: "written more than once; treated as off"})
 			continue
 		}
 		seen[name] = true
@@ -142,7 +142,7 @@ func readFeatures(dec *json.Decoder, p *Policy) ([]Problem, bool) {
 		case "false":
 			p.Entries[name] = false
 		default:
-			problems = append(problems, Problem{Kind: ProblemBadValue, Source: p.Source, Name: name, Detail: "the value must be true or false; skipped"})
+			problems = append(problems, Problem{Kind: ProblemBadValue, Source: p.Source, Name: name, Code: CodeNotBool, Detail: "the value must be true or false; skipped"})
 		}
 	}
 	if _, err := dec.Token(); err != nil { // the closing brace

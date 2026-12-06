@@ -1086,7 +1086,9 @@
    "problems": [
     {
      "kind": "bad-file",
-     "source": "odd"
+     "source": "odd",
+     "code": "ceiling-kind",
+     "arg": "maybe"
     }
    ]
   },
@@ -1166,12 +1168,14 @@
     {
      "kind": "unknown-name",
      "source": "policy",
-     "name": "mcp.gti"
+     "name": "mcp.gti",
+     "code": "no-such-feature"
     },
     {
      "kind": "unknown-name",
      "source": "policy",
-     "name": "nothing.*"
+     "name": "nothing.*",
+     "code": "no-such-feature"
     }
    ]
   },
@@ -1212,7 +1216,8 @@
     {
      "kind": "unknown-name",
      "source": "entitlement",
-     "name": "mcp.gti"
+     "name": "mcp.gti",
+     "code": "no-such-feature"
     }
    ]
   },
@@ -1257,17 +1262,20 @@
     {
      "kind": "malformed-name",
      "source": "policy",
-     "name": "Mcp.Ledger"
+     "name": "Mcp.Ledger",
+     "code": "name-invalid"
     },
     {
      "kind": "malformed-name",
      "source": "policy",
-     "name": "mcp..git"
+     "name": "mcp..git",
+     "code": "name-invalid"
     },
     {
      "kind": "malformed-name",
      "source": "policy",
-     "name": "mcp.le*"
+     "name": "mcp.le*",
+     "code": "name-invalid"
     }
    ]
   },
@@ -1346,7 +1354,8 @@
     {
      "kind": "malformed-name",
      "source": "policy",
-     "name": "Bad NS:mcp.git"
+     "name": "Bad NS:mcp.git",
+     "code": "namespace-invalid"
     }
    ],
    "namespace": "acme"
@@ -1417,7 +1426,8 @@
     {
      "kind": "unknown-name",
      "source": "policy",
-     "name": "mcp.git"
+     "name": "mcp.git",
+     "code": "no-such-feature"
     }
    ]
   }

@@ -110,12 +110,36 @@ const (
 	ProblemUnreadable    = "unreadable"     // a policy file that exists but cannot be read; refused
 )
 
+// The reasons a Problem carries in Code. A kind says what sort of thing is wrong; a code says which, precisely enough to translate.
+const (
+	CodeNamespaceInvalid = "namespace-invalid" // a qualified name whose namespace is malformed
+	CodeNameInvalid      = "name-invalid"      // a name whose parts are not lower case letters, digits, '-' and '_' (or a whole-part '*')
+	CodeNoSuchFeature    = "no-such-feature"   // a name that matches no declared feature
+	CodeCeilingKind      = "ceiling-kind"      // a ceiling that is neither deny nor allow; Arg is what it said
+	CodeNotObject        = "not-object"        // the policy file is not a JSON object
+	CodeNotJSON          = "not-json"          // the policy file is not valid JSON
+	CodeTrailing         = "trailing"          // more after the JSON object
+	CodeSchemaBad        = "schema-bad"        // the schema is not a whole number of 1 or more
+	CodeSchemaMissing    = "schema-missing"    // the schema number is absent
+	CodeSchemaNewer      = "schema-newer"      // the schema is newer than this reader; Arg is the file's number
+	CodeFeaturesNotMap   = "features-not-map"  // "features" is not an object of names to true or false
+	CodeFeaturesMissing  = "features-missing"  // no "features" object, so the file names nothing
+	CodeIgnoredKey       = "ignored-key"       // a key the reader does not know, ignored
+	CodeWrittenTwice     = "written-twice"     // a name written more than once; off
+	CodeNotBool          = "not-bool"          // a value that is not true or false; skipped
+	CodeUnreadable       = "unreadable"        // the file could not be read; Arg is the system's reason
+)
+
 // Problem is something wrong in an input. A problem never turns a feature on.
 type Problem struct {
 	Kind   string `json:"kind"`
 	Source string `json:"source,omitempty"`
 	Name   string `json:"name,omitempty"`
-	Detail string `json:"detail,omitempty"`
+	Detail string `json:"detail,omitempty"` // English, for a log or a person with no translation
+	// Code names the reason and Arg carries the one value it may need, so a consumer can word it in its own language. The codes are
+	// part of the contract and shared by every implementation (testdata/*.json); Detail is the same reason in English.
+	Code string `json:"code,omitempty"`
+	Arg  string `json:"arg,omitempty"`
 }
 
 // Resolution is the answer for every declared feature, in id order, and the problems found in the inputs.
@@ -183,7 +207,7 @@ func (r *Resolver) compile(source, name string, problems *[]Problem) (pattern, b
 	ns, bare := splitNamespace(name)
 	if ns != "" {
 		if !validPart(ns) {
-			*problems = append(*problems, Problem{Kind: ProblemMalformedName, Source: source, Name: name, Detail: "the namespace is not valid"})
+			*problems = append(*problems, Problem{Kind: ProblemMalformedName, Source: source, Name: name, Code: CodeNamespaceInvalid, Detail: "the namespace is not valid"})
 			return pattern{}, false
 		}
 		if ns != r.namespace {
@@ -192,7 +216,7 @@ func (r *Resolver) compile(source, name string, problems *[]Problem) (pattern, b
 	}
 	p, err := parsePattern(bare)
 	if err != nil {
-		*problems = append(*problems, Problem{Kind: ProblemMalformedName, Source: source, Name: name, Detail: err.Error()})
+		*problems = append(*problems, Problem{Kind: ProblemMalformedName, Source: source, Name: name, Code: CodeNameInvalid, Detail: err.Error()})
 		return pattern{}, false
 	}
 	for _, f := range r.features {
@@ -200,7 +224,7 @@ func (r *Resolver) compile(source, name string, problems *[]Problem) (pattern, b
 			return p, true
 		}
 	}
-	*problems = append(*problems, Problem{Kind: ProblemUnknownName, Source: source, Name: name, Detail: "matches no declared feature"})
+	*problems = append(*problems, Problem{Kind: ProblemUnknownName, Source: source, Name: name, Code: CodeNoSuchFeature, Detail: "matches no declared feature"})
 	return p, true // still usable: it matches nothing, so it changes nothing
 }
 
@@ -235,7 +259,7 @@ func (r *Resolver) Resolve(in Inputs) Resolution {
 		cc := compiledCeiling{source: c.Source, kind: c.Kind}
 		if c.Kind != Deny && c.Kind != Allow {
 			// Fail closed: a ceiling that cannot be read allows nothing.
-			problems = append(problems, Problem{Kind: ProblemBadFile, Source: c.Source, Detail: fmt.Sprintf("a ceiling is deny or allow, not %q", c.Kind)})
+			problems = append(problems, Problem{Kind: ProblemBadFile, Source: c.Source, Code: CodeCeilingKind, Arg: string(c.Kind), Detail: fmt.Sprintf("a ceiling is deny or allow, not %q", c.Kind)})
 			cc.kind = Allow
 		} else {
 			for _, n := range c.Names {

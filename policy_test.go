@@ -16,6 +16,8 @@ type policyCase struct {
 	Problems []struct {
 		Kind string `json:"kind"`
 		Name string `json:"name"`
+		Code string `json:"code"`
+		Arg  string `json:"arg"`
 	} `json:"problems"`
 }
 
@@ -40,7 +42,7 @@ func TestPolicyFixture(t *testing.T) {
 				t.Fatalf("problems %+v, want %+v", problems, c.Problems)
 			}
 			for i, w := range c.Problems {
-				if problems[i].Kind != w.Kind || problems[i].Name != w.Name || problems[i].Source != "policy.json" {
+				if problems[i].Kind != w.Kind || problems[i].Name != w.Name || problems[i].Code != w.Code || problems[i].Arg != w.Arg || problems[i].Source != "policy.json" {
 					t.Errorf("problem %d = %+v, want %+v", i, problems[i], w)
 				}
 			}

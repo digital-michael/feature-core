@@ -72,11 +72,11 @@ func TestResolveFixture(t *testing.T) {
 			}
 			var gp []Problem
 			for _, p := range got.Problems {
-				gp = append(gp, Problem{Kind: p.Kind, Source: p.Source, Name: p.Name})
+				gp = append(gp, Problem{Kind: p.Kind, Source: p.Source, Name: p.Name, Code: p.Code, Arg: p.Arg})
 			}
 			var wp []Problem
 			for _, p := range c.Problems {
-				wp = append(wp, Problem{Kind: p.Kind, Source: p.Source, Name: p.Name})
+				wp = append(wp, Problem{Kind: p.Kind, Source: p.Source, Name: p.Name, Code: p.Code, Arg: p.Arg})
 			}
 			if !reflect.DeepEqual(gp, wp) {
 				t.Errorf("problems %+v, want %+v", gp, wp)

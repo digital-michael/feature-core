@@ -59,6 +59,8 @@ For each declared feature, in order:
 
 A name in any input that matches no declared feature is reported as a problem, never ignored. A problem never turns a feature on.
 
+A problem has a `Kind` (what sort of thing), a `Code` (which reason, precisely; the list is in `resolver.go`), an `Arg` (the one value the reason may need) and a `Detail` (the reason in English). A consumer that shows problems in another language words them from `Code` and `Arg`; `Detail` is for a log. The codes are part of the shared fixtures, so every port reports the same ones.
+
 ## Names
 
 An id is dotted lower case (parts of `a-z`, `0-9`, `-`, `_`): `reports.export`. A pattern may use `*`: alone it is every feature; as the last part it is everything beneath that name at any depth (`reports.*` does not match `reports`); anywhere else it is exactly one part (`reports.*.read`).
